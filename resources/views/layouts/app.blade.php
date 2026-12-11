@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
 
     <style>
         :root {
@@ -377,6 +378,14 @@
                 <i class="bi bi-journal-check"></i>
                 <span>Pengembalian &amp; Denda</span>
             </a>
+            <a href="{{ route('petugas.sumbang-buku.index') }}" class="nav-link-custom {{ request()->routeIs('petugas.sumbang-buku.*') ? 'active' : '' }}">
+                <i class="bi bi-gift"></i>
+                <span>Sumbang Buku</span>
+            </a>
+            <a href="{{ route('petugas.request-buku.index') }}" class="nav-link-custom {{ request()->routeIs('petugas.request-buku.*') ? 'active' : '' }}">
+                <i class="bi bi-bookmark-plus"></i>
+                <span>Request Buku</span>
+            </a>
 
             <div class="menu-header">Master Data</div>
             <a href="{{ route('petugas.buku.index') }}" class="nav-link-custom {{ request()->routeIs('petugas.buku.*') ? 'active' : '' }}">
@@ -486,6 +495,25 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('select.searchable-select').forEach(function (el) {
+                if (el.tomselect) return;
+                new TomSelect(el, {
+                    allowEmptyOption: true,
+                    create: false,
+                    maxOptions: 200,
+                    placeholder: el.getAttribute('data-placeholder') || 'Ketik untuk mencari...',
+                    render: {
+                        no_results: function () {
+                            return '<div class="no-results px-3 py-2 text-muted small">Data tidak ditemukan</div>';
+                        }
+                    }
+                });
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

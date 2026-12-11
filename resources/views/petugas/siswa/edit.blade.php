@@ -50,7 +50,7 @@
                         <label class="form-label fw-semibold small">Status Keanggotaan (Otomatis)</label>
                         <div class="form-control bg-light d-flex align-items-center justify-content-between">
                             @if($siswa->punyaDendaBelumLunas())
-                                <span class="badge bg-danger-subtle text-danger">Nonaktif (Denda &gt; Rp 10.000 Belum Dibayar)</span>
+                                <span class="badge bg-danger-subtle text-danger">Nonaktif (Denda &gt; Rp {{ number_format(\App\Models\Siswa::BATAS_DENDA_NONAKTIF, 0, ',', '.') }} Belum Dibayar)</span>
                             @else
                                 <span class="badge bg-success-subtle text-success">Aktif</span>
                             @endif

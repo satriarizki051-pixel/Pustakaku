@@ -26,14 +26,72 @@
 
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--paper);
+            position: relative;
+            background: #0B1528;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 1.5rem;
             color: var(--ink);
+            overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background: #0B1528;
+        }
+
+        .bg-parallax {
+            position: absolute;
+            inset: -6%;
+            will-change: transform;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .bg-layer {
+            position: absolute;
+            inset: 0;
+            background-image: url("{{ asset('images/login-library.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            filter: blur(2.5px);
+            animation: bgDrift 36s ease-in-out infinite alternate;
+            will-change: transform;
+        }
+
+        .bg-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.62) 100%);
+        }
+
+        @keyframes bgDrift {
+            0% {
+                transform: scale(1.03) translate3d(-0.8%, -0.5%, 0);
+            }
+            50% {
+                transform: scale(1.06) translate3d(0.6%, 0.4%, 0);
+            }
+            100% {
+                transform: scale(1.04) translate3d(0.9%, -0.4%, 0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bg-layer {
+                animation: none;
+                transform: scale(1.03);
+            }
+            .bg-parallax {
+                transition: none;
+                transform: none !important;
+            }
         }
 
         .font-display {
@@ -42,8 +100,11 @@
         }
 
         .login-split-card {
+            position: relative;
+            z-index: 1;
             background: var(--surface);
-            border: 1px solid var(--line);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 28px 65px -15px rgba(5, 12, 30, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
             border-radius: 20px;
             overflow: hidden;
             width: 100%;
@@ -263,6 +324,13 @@
 </head>
 <body>
 
+    <div class="bg-backdrop" aria-hidden="true">
+        <div class="bg-parallax" id="bgParallax">
+            <div class="bg-layer"></div>
+        </div>
+        <div class="bg-vignette"></div>
+    </div>
+
     <div class="login-split-card">
         <div class="login-left">
             <div>
@@ -309,116 +377,50 @@
                 </div>
             @endif
 
-            <ul class="nav role-switcher" id="roleTab" role="tablist">
-                <li class="nav-item flex-fill" role="presentation">
-                    <button class="nav-link w-100 {{ ($activeRole ?? 'petugas') == 'siswa' ? 'active' : '' }}"
-                            id="siswa-tab"
-                            data-bs-toggle="tab"
-                            data-bs-target="#siswa-pane"
-                            type="button"
-                            role="tab">
-                        <i class="bi bi-mortarboard"></i> Siswa
-                    </button>
-                </li>
-                <li class="nav-item flex-fill" role="presentation">
-                    <button class="nav-link w-100 {{ ($activeRole ?? 'petugas') == 'petugas' ? 'active' : '' }}"
-                            id="petugas-tab"
-                            data-bs-toggle="tab"
-                            data-bs-target="#petugas-pane"
-                            type="button"
-                            role="tab">
-                        <i class="bi bi-person-badge"></i> Petugas
-                    </button>
-                </li>
-            </ul>
-
-            <div class="tab-content" id="roleTabContent">
-                <!-- TAB 1: SISWA -->
-                <div class="tab-pane fade {{ ($activeRole ?? 'petugas') == 'siswa' ? 'show active' : '' }}" id="siswa-pane" role="tabpanel">
-                    <form action="{{ route('login.siswa') }}" method="POST">
-                        @csrf
-                        <div class="mb-3">
-                            <label class="form-label-upper" for="inputNis">Nomor Induk Siswa (NIS)</label>
-                            <div class="custom-input-group">
-                                <i class="bi bi-person input-icon"></i>
-                                <input type="text" name="nis" id="inputNis" placeholder="Contoh: 2026001" value="{{ old('nis') }}" required>
-                            </div>
-                        </div>
-
-                        <div class="mb-4">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <label class="form-label-upper mb-0" for="inputPinSiswa">Kode PIN</label>
-                                <a href="#" class="link-forest" style="font-size: 0.78rem;" onclick="alert('Silakan hubungi petugas perpustakaan untuk reset PIN Anda.'); return false;">Lupa PIN?</a>
-                            </div>
-                            <div class="custom-input-group">
-                                <i class="bi bi-lock input-icon"></i>
-                                <input type="password" name="pin" id="inputPinSiswa" placeholder="••••••" required>
-                                <button type="button" class="btn-toggle-pin" onclick="togglePin('inputPinSiswa', this)" title="Tampilkan/Sembunyikan PIN">
-                                    <i class="bi bi-eye-slash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-submit-primary">
-                            Masuk ke Katalog Siswa
-                        </button>
-                    </form>
-
-                    <div class="quick-demo-box">
-                        <div class="fw-semibold mb-1" style="color: var(--forest);"><i class="bi bi-lightning-charge-fill me-1"></i>Isi Cepat Akun Demo Siswa:</div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-sm bg-white border py-1 px-2" style="font-size: 0.73rem;" onclick="isiSiswa('2026001', '123456')">
-                                <strong>Ahmad Rizky</strong> (2026001)
-                            </button>
-                            <button type="button" class="btn btn-sm bg-white border py-1 px-2" style="font-size: 0.73rem;" onclick="isiSiswa('2026002', '123456')">
-                                <strong>Dewi Sartika</strong> (2026002)
-                            </button>
-                        </div>
+            <form action="{{ route('login.attempt') }}" method="POST">
+                @csrf
+                <div class="mb-3">
+                    <label class="form-label-upper" for="inputIdentifier">Email atau NIS</label>
+                    <div class="custom-input-group">
+                        <i class="bi bi-person-badge input-icon"></i>
+                        <input type="text" name="identifier" id="inputIdentifier" placeholder="Contoh: 2026001 atau petugas@smp.sch.id" value="{{ old('identifier') }}" required autofocus>
                     </div>
                 </div>
 
-                <!-- TAB 2: PETUGAS -->
-                <div class="tab-pane fade {{ ($activeRole ?? 'petugas') == 'petugas' ? 'show active' : '' }}" id="petugas-pane" role="tabpanel">
-                    <form action="{{ route('login.petugas') }}" method="POST">
-                        @csrf
-                        <div class="mb-3">
-                            <label class="form-label-upper" for="inputEmail">Email Petugas</label>
-                            <div class="custom-input-group">
-                                <i class="bi bi-envelope input-icon"></i>
-                                <input type="email" name="email" id="inputEmail" placeholder="petugas@smp.sch.id" value="{{ old('email') }}" required>
-                            </div>
-                        </div>
-
-                        <div class="mb-4">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <label class="form-label-upper mb-0" for="inputPinPetugas">Kode PIN</label>
-                                <a href="#" class="link-forest" style="font-size: 0.78rem;" onclick="alert('Hubungi Admin IT Sekolah untuk pemulihan PIN.'); return false;">Lupa PIN?</a>
-                            </div>
-                            <div class="custom-input-group">
-                                <i class="bi bi-lock input-icon"></i>
-                                <input type="password" name="pin" id="inputPinPetugas" placeholder="••••••" required>
-                                <button type="button" class="btn-toggle-pin" onclick="togglePin('inputPinPetugas', this)" title="Tampilkan/Sembunyikan PIN">
-                                    <i class="bi bi-eye-slash"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-submit-primary">
-                            Masuk ke Panel Petugas
-                        </button>
-                    </form>
-
-                    <div class="quick-demo-box">
-                        <div class="fw-semibold mb-1" style="color: var(--forest);"><i class="bi bi-lightning-charge-fill me-1"></i>Isi Cepat Akun Demo Petugas:</div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-sm bg-white border py-1 px-2" style="font-size: 0.73rem;" onclick="isiPetugas('petugas@smp.sch.id', '123456')">
-                                <strong>Bu Siti</strong> (Petugas)
-                            </button>
-                            <button type="button" class="btn btn-sm bg-white border py-1 px-2" style="font-size: 0.73rem;" onclick="isiPetugas('admin@smp.sch.id', '123456')">
-                                <strong>Pak Hendra</strong> (Admin)
-                            </button>
-                        </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label-upper mb-0" for="inputPin">Kode PIN</label>
+                        <a href="#" class="link-forest" style="font-size: 0.78rem;" onclick="alert('Silakan hubungi petugas perpustakaan atau Admin IT sekolah untuk pemulihan PIN.'); return false;">Lupa PIN?</a>
                     </div>
+                    <div class="custom-input-group">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input type="password" name="pin" id="inputPin" placeholder="••••••" required>
+                        <button type="button" class="btn-toggle-pin" onclick="togglePin('inputPin', this)" title="Tampilkan/Sembunyikan PIN">
+                            <i class="bi bi-eye-slash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-submit-primary">
+                    Masuk ke Portal
+                </button>
+            </form>
+
+            <div class="quick-demo-box">
+                <div class="fw-semibold mb-1" style="color: var(--forest);"><i class="bi bi-lightning-charge-fill me-1"></i>Isi Cepat Akun Demo:</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm bg-white border py-1 px-2" style="font-size: 0.73rem;" onclick="isiAkun('2026001', '123456')">
+                        <strong>Ahmad Rizky</strong> (Siswa)
+                    </button>
+                    <button type="button" class="btn btn-sm bg-white border py-1 px-2" style="font-size: 0.73rem;" onclick="isiAkun('2026002', '123456')">
+                        <strong>Dewi Sartika</strong> (Siswa)
+                    </button>
+                    <button type="button" class="btn btn-sm bg-white border py-1 px-2" style="font-size: 0.73rem;" onclick="isiAkun('petugas@smp.sch.id', '123456')">
+                        <strong>Bu Siti</strong> (Petugas)
+                    </button>
+                    <button type="button" class="btn btn-sm bg-white border py-1 px-2" style="font-size: 0.73rem;" onclick="isiAkun('admin@smp.sch.id', '123456')">
+                        <strong>Pak Hendra</strong> (Admin)
+                    </button>
                 </div>
             </div>
 
@@ -430,14 +432,9 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        function isiSiswa(nis, pin) {
-            document.getElementById('inputNis').value = nis;
-            document.getElementById('inputPinSiswa').value = pin;
-        }
-
-        function isiPetugas(email, pin) {
-            document.getElementById('inputEmail').value = email;
-            document.getElementById('inputPinPetugas').value = pin;
+        function isiAkun(identifier, pin) {
+            document.getElementById('inputIdentifier').value = identifier;
+            document.getElementById('inputPin').value = pin;
         }
 
         function togglePin(inputId, btn) {
@@ -453,6 +450,33 @@
                 icon.classList.add('bi-eye-slash');
             }
         }
+
+        (function initBgParallax() {
+            const parallaxEl = document.getElementById('bgParallax');
+            if (!parallaxEl) return;
+
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+            if (prefersReduced || !hasFinePointer) return;
+
+            let rafId = null;
+            let targetX = 0;
+            let targetY = 0;
+
+            window.addEventListener('mousemove', function (e) {
+                const normX = (e.clientX / window.innerWidth) - 0.5;
+                const normY = (e.clientY / window.innerHeight) - 0.5;
+                targetX = (-normX * 20).toFixed(2);
+                targetY = (-normY * 14).toFixed(2);
+
+                if (!rafId) {
+                    rafId = window.requestAnimationFrame(function () {
+                        parallaxEl.style.transform = 'translate3d(' + targetX + 'px, ' + targetY + 'px, 0)';
+                        rafId = null;
+                    });
+                }
+            }, { passive: true });
+        })();
     </script>
 </body>
 </html>

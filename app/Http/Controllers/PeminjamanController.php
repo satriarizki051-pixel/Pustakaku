@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\DB;
 
 class PeminjamanController extends Controller
 {
+    /**
+     * Menyatukan filter status dan pencarian agar daftar di halaman dan file ekspor tetap sama.
+     */
     private function buildFilteredQuery(Request $request)
     {
         $status = $request->query('status');
@@ -29,10 +32,11 @@ class PeminjamanController extends Controller
         }
 
         if ($search !== '') {
+            // Kelompokkan kondisi OR supaya hasilnya tetap mengikuti filter status di atas.
             $query->where(function ($q) use ($search) {
                 $q->whereHas('siswa', function ($qs) use ($search) {
                     $qs->where('nama_siswa', 'like', "%{$search}%")
-                       ->orWhere('nis', 'like', "%{$search}%");
+                        ->orWhere('nis', 'like', "%{$search}%");
                 })->orWhereHas('detail.buku', function ($qb) use ($search) {
                     $qb->where('judul_buku', 'like', "%{$search}%");
                 });
@@ -66,12 +70,12 @@ class PeminjamanController extends Controller
             default => 'Semua Status',
         };
 
-        $filename = 'rekap-peminjaman-' . Carbon::now()->format('Ymd-His') . '.xls';
+        $filename = 'rekap-peminjaman-'.Carbon::now()->format('Ymd-His').'.xls';
 
         return response()
             ->view('petugas.peminjaman.export-excel', compact('peminjamanList', 'labelStatus', 'search'))
             ->header('Content-Type', 'application/vnd.ms-excel; charset=UTF-8')
-            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
     }
@@ -110,10 +114,10 @@ class PeminjamanController extends Controller
         $siswa = Siswa::findOrFail($request->id_siswa);
 
         if ($siswa->punyaDendaBelumLunas()) {
-            return back()->withInput()->with('error', 'Siswa ' . $siswa->nama_siswa . ' berstatus Nonaktif karena memiliki denda belum dibayar lebih dari Rp 10.000. Harap lunasi denda terlebih dahulu.');
+            return back()->withInput()->with('error', 'Siswa '.$siswa->nama_siswa.' berstatus Nonaktif karena memiliki denda belum dibayar lebih dari Rp '.number_format(Siswa::BATAS_DENDA_NONAKTIF, 0, ',', '.').'. Harap lunasi denda terlebih dahulu.');
         }
 
-        // Simpan Transaksi Peminjaman dan Kurangi Stok Buku
+        // Transaksi menjaga data peminjaman, detail, dan stok tetap konsisten jika salah satu langkah gagal.
         DB::transaction(function () use ($request, $siswa) {
             $peminjaman = Peminjaman::create([
                 'id_siswa' => $siswa->id,
@@ -141,7 +145,7 @@ class PeminjamanController extends Controller
     public function destroy(Peminjaman $peminjaman)
     {
         DB::transaction(function () use ($peminjaman) {
-            // Jika masih berstatus Dipinjam, kembalikan stok buku
+            // Stok hanya dikembalikan untuk transaksi aktif; transaksi selesai sudah menambah stok saat pengembalian.
             if ($peminjaman->status === 'Dipinjam') {
                 foreach ($peminjaman->detail as $item) {
                     Buku::where('id', $item->id_buku)->increment('stok_tersedia', 1);

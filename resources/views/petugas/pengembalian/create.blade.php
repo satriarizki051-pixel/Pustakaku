@@ -21,7 +21,7 @@
                 @csrf
                 <div class="mb-3">
                     <label class="form-label fw-semibold small">Pilih Transaksi Peminjaman Aktif <span class="text-danger">*</span></label>
-                    <select name="id_peminjaman" id="selectPeminjaman" class="form-select" onchange="hitungKeterlambatan()" required>
+                    <select name="id_peminjaman" id="selectPeminjaman" class="form-select searchable-select" data-placeholder="Cari ID pinjam, nama siswa, atau judul buku..." onchange="hitungKeterlambatan()" required>
                         <option value="" disabled {{ !$selectedPeminjaman ? 'selected' : '' }}>-- Pilih Peminjaman yang Sedang Berjalan --</option>
                         @foreach($peminjamanAktifList as $p)
                             @php
@@ -125,7 +125,8 @@
         if (denda === 0) {
             selectStatusDenda.value = 'Tidak Ada Denda';
         } else {
-            selectStatusDenda.value = 'Lunas';
+            // Denda terlambat dianggap belum dibayar sampai petugas mengonfirmasi pembayarannya.
+            selectStatusDenda.value = 'Belum Lunas';
         }
 
         box.style.display = 'block';

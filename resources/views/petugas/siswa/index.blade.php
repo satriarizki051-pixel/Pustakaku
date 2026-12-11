@@ -46,7 +46,7 @@
                         </td>
                         <td>
                             @if(($siswa->total_denda_belum_lunas ?? 0) > \App\Models\Siswa::BATAS_DENDA_NONAKTIF)
-                                <span class="badge bg-danger-subtle text-danger">Nonaktif (Denda &gt; Rp 10.000)</span>
+                                <span class="badge bg-danger-subtle text-danger">Nonaktif (Denda &gt; Rp {{ number_format(\App\Models\Siswa::BATAS_DENDA_NONAKTIF, 0, ',', '.') }})</span>
                             @else
                                 <span class="badge bg-success-subtle text-success">Aktif</span>
                             @endif

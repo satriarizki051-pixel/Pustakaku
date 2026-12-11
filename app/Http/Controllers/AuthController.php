@@ -25,30 +25,26 @@ class AuthController extends Controller
             return redirect()->route('siswa.dashboard');
         }
 
-        $activeRole = $request->query('role', 'petugas');
-        if (!in_array($activeRole, ['petugas', 'siswa'])) {
-            $activeRole = 'petugas';
-        }
-
-        return view('auth.login', compact('activeRole'));
+        return view('auth.login');
     }
 
     /**
-     * Proses login petugas menggunakan Email & PIN
+     * Proses login terpadu 1 gerbang (deteksi otomatis Email Petugas atau NIS Siswa)
      */
-    public function loginPetugas(Request $request)
+    public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'identifier' => 'required|string',
             'pin' => 'required|string',
         ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'pin.required' => 'PIN Petugas wajib diisi.',
+            'identifier.required' => 'Email atau NIS wajib diisi.',
+            'pin.required' => 'Kode PIN wajib diisi.',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        $identifier = trim($request->identifier);
 
+        // 1. Cek sebagai Petugas/Admin jika input berupa email atau cocok di tabel users
+        $user = User::where('email', $identifier)->first();
         if ($user && (Hash::check($request->pin, $user->pin) || $request->pin === $user->pin)) {
             Auth::login($user);
             session([
@@ -57,36 +53,16 @@ class AuthController extends Controller
             ]);
 
             return redirect()->route('petugas.dashboard')
-                ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+                ->with('success', 'Selamat datang kembali, '.$user->name.'!');
         }
 
-        return back()
-            ->withInput($request->only('email'))
-            ->with('error', 'Email atau PIN Petugas salah! Silakan periksa kembali.')
-            ->with('role', 'petugas');
-    }
-
-    /**
-     * Proses login siswa menggunakan NIS & PIN
-     */
-    public function loginSiswa(Request $request)
-    {
-        $request->validate([
-            'nis' => 'required|string',
-            'pin' => 'required|string',
-        ], [
-            'nis.required' => 'Nomor Induk Siswa (NIS) wajib diisi.',
-            'pin.required' => 'PIN Siswa wajib diisi.',
-        ]);
-
-        $siswa = Siswa::with('kelas')->where('nis', $request->nis)->first();
-
+        // 2. Jika bukan petugas, cek sebagai Siswa berdasarkan NIS
+        $siswa = Siswa::with('kelas')->where('nis', $identifier)->first();
         if ($siswa && (Hash::check($request->pin, $siswa->pin) || $request->pin === $siswa->pin)) {
             if ($siswa->status !== 'Aktif') {
                 return back()
-                    ->withInput($request->only('nis'))
-                    ->with('error', 'Akun siswa Anda berstatus tidak aktif. Silakan hubungi petugas perpustakaan.')
-                    ->with('role', 'siswa');
+                    ->withInput($request->only('identifier'))
+                    ->with('error', 'Akun siswa Anda berstatus tidak aktif. Silakan hubungi petugas perpustakaan.');
             }
 
             session([
@@ -98,13 +74,12 @@ class AuthController extends Controller
             ]);
 
             return redirect()->route('siswa.dashboard')
-                ->with('success', 'Selamat datang di Perpustakaan Digital SMP, ' . $siswa->nama_siswa . '!');
+                ->with('success', 'Selamat datang di Perpustakaan Digital SMP, '.$siswa->nama_siswa.'!');
         }
 
         return back()
-            ->withInput($request->only('nis'))
-            ->with('error', 'NIS atau PIN Siswa salah! Silakan periksa kembali.')
-            ->with('role', 'siswa');
+            ->withInput($request->only('identifier'))
+            ->with('error', 'Email/NIS atau PIN salah! Silakan periksa kembali.');
     }
 
     /**
@@ -113,6 +88,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         Auth::logout();
+        // Hapus sesi lama dan ganti token CSRF agar sesi sebelum logout tidak bisa dipakai kembali.
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

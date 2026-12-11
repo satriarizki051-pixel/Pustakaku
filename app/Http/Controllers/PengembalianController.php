@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\DB;
 
 class PengembalianController extends Controller
 {
+    /**
+     * Menyatukan filter denda dan pencarian agar halaman daftar dan ekspor memakai hasil yang sama.
+     */
     private function buildFilteredQuery(Request $request)
     {
         $statusDenda = $request->query('status_denda');
@@ -20,7 +23,7 @@ class PengembalianController extends Controller
         $query = Pengembalian::with([
             'peminjaman.siswa.kelas',
             'peminjaman.detail.buku',
-            'petugas'
+            'petugas',
         ])->latest();
 
         if (in_array($statusDenda, ['Tidak Ada Denda', 'Lunas', 'Belum Lunas'])) {
@@ -28,10 +31,11 @@ class PengembalianController extends Controller
         }
 
         if ($search !== '') {
+            // Pencarian siswa dan judul buku digabung dalam satu grup agar tidak melewati filter denda.
             $query->whereHas('peminjaman', function ($qp) use ($search) {
                 $qp->whereHas('siswa', function ($qs) use ($search) {
                     $qs->where('nama_siswa', 'like', "%{$search}%")
-                       ->orWhere('nis', 'like', "%{$search}%");
+                        ->orWhere('nis', 'like', "%{$search}%");
                 })->orWhereHas('detail.buku', function ($qb) use ($search) {
                     $qb->where('judul_buku', 'like', "%{$search}%");
                 });
@@ -59,12 +63,12 @@ class PengembalianController extends Controller
         $pengembalianList = $this->buildFilteredQuery($request)->get();
         $labelStatus = $statusDenda ?: 'Semua Status Denda';
 
-        $filename = 'rekap-pengembalian-' . Carbon::now()->format('Ymd-His') . '.xls';
+        $filename = 'rekap-pengembalian-'.Carbon::now()->format('Ymd-His').'.xls';
 
         return response()
             ->view('petugas.pengembalian.export-excel', compact('pengembalianList', 'labelStatus', 'search'))
             ->header('Content-Type', 'application/vnd.ms-excel; charset=UTF-8')
-            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
     }
@@ -106,6 +110,7 @@ class PengembalianController extends Controller
                 $jatuhTempo = Carbon::parse($selectedPeminjaman->tgl_jatuh_tempo);
 
                 if ($today->isAfter($jatuhTempo)) {
+                    // Selisih dihitung dari tanggal (bukan jam) karena aturan denda memakai jumlah hari.
                     $keterlambatanHari = (int) $jatuhTempo->diffInDays($today);
                     // Denda Rp 1.000 per hari keterlambatan
                     $dendaTerutang = $keterlambatanHari * 1000;
@@ -138,6 +143,7 @@ class PengembalianController extends Controller
                 ->with('error', 'Peminjaman ini sudah pernah dikembalikan sebelumnya.');
         }
 
+        // Keempat perubahan dibuat atomik agar status transaksi, denda, dan stok tidak saling berbeda.
         DB::transaction(function () use ($request, $peminjaman) {
             // 1. Simpan data pengembalian
             Pengembalian::create([

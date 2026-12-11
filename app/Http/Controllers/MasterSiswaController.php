@@ -14,21 +14,36 @@ class MasterSiswaController extends Controller
     {
         $search = $request->query('q');
 
+        // Hitung denda tercatat dan estimasi keterlambatan aktif langsung di query daftar siswa.
         $query = Siswa::with(['kelas'])
             ->select('siswa.*')
-            ->selectSub(function ($q) {
-                $q->from('pengembalian')
-                    ->join('peminjaman', 'peminjaman.id', '=', 'pengembalian.id_peminjaman')
-                    ->whereColumn('peminjaman.id_siswa', 'siswa.id')
-                    ->where('pengembalian.status_denda', 'Belum Lunas')
-                    ->selectRaw('COALESCE(SUM(pengembalian.denda_terutang), 0)');
-            }, 'total_denda_belum_lunas')
+            ->selectRaw(
+                '(
+                    COALESCE((
+                        SELECT SUM(pg.denda_terutang)
+                        FROM pengembalian pg
+                        INNER JOIN peminjaman pm ON pm.id = pg.id_peminjaman
+                        WHERE pm.id_siswa = siswa.id
+                          AND pg.status_denda = ?
+                    ), 0)
+                    +
+                    COALESCE((
+                        SELECT SUM(DATEDIFF(CURDATE(), DATE(pm2.tgl_jatuh_tempo)) * ?)
+                        FROM peminjaman pm2
+                        WHERE pm2.id_siswa = siswa.id
+                          AND pm2.status = ?
+                          AND DATE(pm2.tgl_jatuh_tempo) < CURDATE()
+                    ), 0)
+                ) as total_denda_belum_lunas',
+                ['Belum Lunas', Siswa::DENDA_PER_HARI, 'Dipinjam']
+            )
             ->latest();
 
         if ($search) {
+            // Satukan pencarian nama dan NIS agar keduanya tetap menjadi satu filter.
             $query->where(function ($q) use ($search) {
                 $q->where('nama_siswa', 'like', "%{$search}%")
-                  ->orWhere('nis', 'like', "%{$search}%");
+                    ->orWhere('nis', 'like', "%{$search}%");
             });
         }
 
@@ -40,6 +55,7 @@ class MasterSiswaController extends Controller
     public function create()
     {
         $kelasList = Kelas::orderBy('nama_kelas')->get();
+
         return view('petugas.siswa.create', compact('kelasList'));
     }
 
@@ -63,6 +79,7 @@ class MasterSiswaController extends Controller
     public function edit(Siswa $siswa)
     {
         $kelasList = Kelas::orderBy('nama_kelas')->get();
+
         return view('petugas.siswa.edit', compact('siswa', 'kelasList'));
     }
 
@@ -90,6 +107,7 @@ class MasterSiswaController extends Controller
     public function destroy(Siswa $siswa)
     {
         $siswa->delete();
+
         return redirect()->route('petugas.siswa.index')->with('success', 'Data Siswa berhasil dihapus.');
     }
 }

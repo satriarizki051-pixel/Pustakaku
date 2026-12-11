@@ -10,7 +10,9 @@ use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\PengembalianController;
 use App\Http\Controllers\PetugasDashboardController;
 use App\Http\Controllers\RakController;
+use App\Http\Controllers\RequestBukuController;
 use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\SumbangBukuController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,19 +25,47 @@ use Illuminate\Support\Facades\Route;
 // Halaman Awal & Autentikasi
 Route::get('/', function () {
     $bukuRak = \App\Models\Buku::with(['kategori', 'rak'])->latest()->limit(6)->get();
-    return view('welcome', compact('bukuRak'));
+
+    $semuaSumbangan = \App\Models\SumbangBuku::with('siswa.kelas')
+        ->orderByDesc('tanggal_sumbang')
+        ->latest('id')
+        ->get();
+
+    $topPenyumbang = $semuaSumbangan
+        ->filter(fn ($item) => $item->siswa !== null)
+        ->groupBy('id_siswa')
+        ->map(function ($items) {
+            $first = $items->first();
+            return (object) [
+                'siswa' => $first->siswa,
+                'total_buku' => $items->sum('jumlah'),
+                'total_aksi' => $items->count(),
+                'donasi_list' => $items->values(),
+            ];
+        })
+        ->sortByDesc('total_buku')
+        ->values()
+        ->take(5);
+
+    $penyumbangBuku = $semuaSumbangan->take(5);
+
+    return view('welcome', compact('bukuRak', 'topPenyumbang', 'penyumbangBuku'));
 });
 
+// Buku Tamu Kunjungan Publik (Guest - tanpa login)
+Route::get('/kunjungan', [KunjunganController::class, 'guestForm'])->name('kunjungan.guest');
+Route::post('/kunjungan', [KunjunganController::class, 'guestStore'])->name('kunjungan.guest.store');
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login/petugas', [AuthController::class, 'loginPetugas'])->name('login.petugas');
-Route::post('/login/siswa', [AuthController::class, 'loginSiswa'])->name('login.siswa');
+Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ==========================================
-// PORTAL SISWA (Cek Paket & Riwayat)
+// PORTAL SISWA (Katalog, Riwayat & Request Buku)
 // ==========================================
 Route::middleware('siswa')->prefix('siswa')->name('siswa.')->group(function () {
     Route::get('/dashboard', [SiswaController::class, 'dashboard'])->name('dashboard');
+    Route::post('/request-buku', [SiswaController::class, 'storeRequestBuku'])->name('request-buku.store');
 });
 
 // ==========================================
@@ -61,5 +91,9 @@ Route::middleware('petugas')->prefix('petugas')->name('petugas.')->group(functio
     Route::get('pengembalian/export-excel', [PengembalianController::class, 'exportExcel'])->name('pengembalian.export-excel');
     Route::patch('pengembalian/{pengembalian}/lunasi', [PengembalianController::class, 'markDendaPaid'])->name('pengembalian.lunasi');
     Route::resource('pengembalian', PengembalianController::class)->only(['index', 'create', 'store']);
+
+    // 6. Sumbang Buku & Request Pengadaan Buku Murid
+    Route::resource('sumbang-buku', SumbangBukuController::class)->only(['index', 'store', 'destroy']);
+    Route::resource('request-buku', RequestBukuController::class)->only(['index', 'update', 'destroy']);
 
 });

@@ -18,10 +18,11 @@ class BukuController extends Controller
         $query = Buku::with(['kategori', 'rak'])->latest();
 
         if ($search) {
+            // Kelompok OR ini membatasi pencarian ke judul, pengarang, atau ISBN tanpa melewati filter kategori.
             $query->where(function ($q) use ($search) {
                 $q->where('judul_buku', 'like', "%{$search}%")
-                  ->orWhere('pengarang', 'like', "%{$search}%")
-                  ->orWhere('isbn', 'like', "%{$search}%");
+                    ->orWhere('pengarang', 'like', "%{$search}%")
+                    ->orWhere('isbn', 'like', "%{$search}%");
             });
         }
 
@@ -52,7 +53,7 @@ class BukuController extends Controller
             'judul_buku' => 'required|string|max:150',
             'pengarang' => 'nullable|string|max:100',
             'penerbit' => 'nullable|string|max:100',
-            'tahun_terbit' => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
+            'tahun_terbit' => 'nullable|integer|min:1900|max:'.(date('Y') + 1),
             'stok_total' => 'required|integer|min:1',
             'cover_buku' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
@@ -86,7 +87,7 @@ class BukuController extends Controller
             'judul_buku' => 'required|string|max:150',
             'pengarang' => 'nullable|string|max:100',
             'penerbit' => 'nullable|string|max:100',
-            'tahun_terbit' => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
+            'tahun_terbit' => 'nullable|integer|min:1900|max:'.(date('Y') + 1),
             'stok_total' => 'required|integer|min:0',
             'stok_tersedia' => 'required|integer|min:0',
             'cover_buku' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -107,7 +108,7 @@ class BukuController extends Controller
             $validated['cover_buku'] = $request->file('cover_buku')->store('covers', 'public');
         } else {
             // Jangan hapus cover lama jika tidak ada file baru & tidak dihapus manual
-            if (!$request->boolean('hapus_cover')) {
+            if (! $request->boolean('hapus_cover')) {
                 unset($validated['cover_buku']);
             }
         }
@@ -125,6 +126,7 @@ class BukuController extends Controller
         }
 
         $buku->delete();
+
         return redirect()->route('petugas.buku.index')->with('success', 'Buku berhasil dihapus dari sistem.');
     }
 }

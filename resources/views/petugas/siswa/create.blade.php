@@ -43,7 +43,7 @@
                     <div class="col-12">
                         <label class="form-label fw-semibold small">PIN Siswa (Opsional)</label>
                         <input type="password" name="pin" class="form-control" placeholder="Default: 123456">
-                        <div class="form-text small">Jika dikosongkan, default adalah <strong>123456</strong>. Status keanggotaan otomatis <strong>Aktif</strong> (akan nonaktif otomatis jika total denda belum dibayar melebihi Rp 10.000).</div>
+                        <div class="form-text small">Jika dikosongkan, default adalah <strong>123456</strong>. Status keanggotaan otomatis <strong>Aktif</strong> (akan nonaktif otomatis jika total denda belum dibayar melebihi Rp {{ number_format(\App\Models\Siswa::BATAS_DENDA_NONAKTIF, 0, ',', '.') }}).</div>
                     </div>
                 </div>
 

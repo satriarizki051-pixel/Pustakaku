@@ -82,15 +82,13 @@
                 <form id="visitForm" action="{{ route('petugas.kunjungan.store') }}" method="POST">
                     @csrf
                     <div class="mb-3">
-                        <label for="studentSearch" class="form-label visit-label">Pilih siswa <span class="required">*</span></label>
-                        <div class="student-search-wrap" id="studentSearchWrap">
-                            <i class="bi bi-search search-icon" aria-hidden="true"></i>
-                            <input type="text" id="studentSearch" class="form-control visit-control" placeholder="Ketik nama atau NIS siswa…" autocomplete="off" required aria-describedby="studentHint" aria-expanded="false" aria-autocomplete="list">
-                            <button type="button" id="studentClearBtn" class="student-clear-btn" title="Hapus pilihan" aria-label="Hapus pilihan siswa"><i class="bi bi-x"></i></button>
-                            <div id="studentDropdown" class="student-dropdown" role="listbox"></div>
-                        </div>
-                        <input type="hidden" id="studentId" name="id_siswa" value="{{ old('id_siswa') }}">
-                        <div class="student-hint" id="studentHint">Ketik nama atau NIS, lalu klik siswa dari daftar putih-biru yang muncul.</div>
+                        <label for="namaPengunjung" class="form-label visit-label">Nama pengunjung <span class="required">*</span></label>
+                        <input type="text" id="namaPengunjung" name="nama_pengunjung" class="form-control visit-control" placeholder="Ketik nama pengunjung / siswa secara manual…" value="{{ old('nama_pengunjung') }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="kelasInstansi" class="form-label visit-label">Kelas / Asal Instansi</label>
+                        <input type="text" id="kelasInstansi" name="kelas_atau_instansi" class="form-control visit-control" placeholder="Contoh: 8A, Guru, atau Tamu Umum" value="{{ old('kelas_atau_instansi') }}">
                     </div>
 
                     <div class="row g-3 mb-3">
@@ -167,8 +165,8 @@
                                     <tr>
                                         <td class="text-muted small">{{ $kunjunganList->firstItem() + $index }}</td>
                                         <td>
-                                            <div class="visit-person">{{ $k->siswa->nama_siswa ?? '-' }}</div>
-                                            <div class="visit-meta tabular-nums">{{ $k->siswa->nis ?? '-' }} <span aria-hidden="true">·</span> {{ $k->siswa->kelas->nama_kelas ?? '-' }}</div>
+                                            <div class="visit-person">{{ $k->display_nama }}</div>
+                                            <div class="visit-meta tabular-nums">{{ $k->display_asal }}</div>
                                         </td>
                                         <td>
                                             <span class="visit-time"><i class="bi bi-clock me-1"></i>{{ substr($k->jam_masuk, 0, 5) }}</span>
@@ -220,212 +218,15 @@
         }
     }
 
-    @php
-        $studentsData = $siswaList->map(function ($s) {
-            $kelas = $s->kelas->nama_kelas ?? '-';
-            return [
-                'id' => (string) $s->id,
-                'nis' => $s->nis,
-                'nama' => $s->nama_siswa,
-                'kelas' => $kelas,
-                'label' => $s->nis . ' — ' . $s->nama_siswa . ' (' . $kelas . ')',
-            ];
-        })->values();
-    @endphp
     document.addEventListener('DOMContentLoaded', () => {
-        const students = @json($studentsData);
-
-        const wrap = document.getElementById('studentSearchWrap');
-        const search = document.getElementById('studentSearch');
-        const hiddenId = document.getElementById('studentId');
-        const dropdown = document.getElementById('studentDropdown');
-        const clearBtn = document.getElementById('studentClearBtn');
         const form = document.getElementById('visitForm');
         const submit = document.getElementById('visitSubmit');
         const customSelect = document.getElementById('selectKeperluan');
-
-        let filtered = [];
-        let activeIndex = -1;
-
-        const updateClearBtn = () => {
-            clearBtn.style.display = search.value.trim() ? 'flex' : 'none';
-        };
-
-        const closeDropdown = () => {
-            dropdown.classList.remove('show');
-            search.setAttribute('aria-expanded', 'false');
-            activeIndex = -1;
-        };
-
-        const selectStudent = (student) => {
-            hiddenId.value = student.id;
-            search.value = student.label;
-            search.setCustomValidity('');
-            updateClearBtn();
-            closeDropdown();
-        };
-
-        const renderDropdown = (query) => {
-            const q = query.trim().toLowerCase();
-            filtered = q === ''
-                ? students.slice(0, 8)
-                : students.filter((s) =>
-                    s.nama.toLowerCase().includes(q) ||
-                    s.nis.toLowerCase().includes(q) ||
-                    s.kelas.toLowerCase().includes(q)
-                ).slice(0, 10);
-
-            dropdown.innerHTML = '';
-            activeIndex = filtered.length > 0 ? 0 : -1;
-
-            if (filtered.length === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'student-dropdown-empty';
-                empty.innerHTML = '<i class="bi bi-search me-1"></i> Siswa tidak ditemukan.';
-                dropdown.appendChild(empty);
-            } else {
-                filtered.forEach((student, idx) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'student-option' + (idx === activeIndex ? ' active' : '');
-                    btn.setAttribute('role', 'option');
-
-                    const left = document.createElement('div');
-                    left.className = 'student-option-left';
-
-                    const avatar = document.createElement('div');
-                    avatar.className = 'student-option-avatar';
-                    avatar.textContent = student.nama.charAt(0).toUpperCase();
-
-                    const textWrap = document.createElement('div');
-                    textWrap.style.minWidth = '0';
-
-                    const nameEl = document.createElement('div');
-                    nameEl.className = 'student-option-name';
-                    nameEl.textContent = student.nama;
-
-                    const nisEl = document.createElement('div');
-                    nisEl.className = 'student-option-nis';
-                    nisEl.textContent = 'NIS: ' + student.nis;
-
-                    textWrap.appendChild(nameEl);
-                    textWrap.appendChild(nisEl);
-                    left.appendChild(avatar);
-                    left.appendChild(textWrap);
-
-                    const kelasEl = document.createElement('span');
-                    kelasEl.className = 'student-option-kelas';
-                    kelasEl.textContent = student.kelas;
-
-                    btn.appendChild(left);
-                    btn.appendChild(kelasEl);
-
-                    btn.addEventListener('mousedown', (e) => {
-                        e.preventDefault();
-                        selectStudent(student);
-                    });
-                    btn.addEventListener('mouseenter', () => {
-                        activeIndex = idx;
-                        highlightActive();
-                    });
-
-                    dropdown.appendChild(btn);
-                });
-            }
-
-            dropdown.classList.add('show');
-            search.setAttribute('aria-expanded', 'true');
-        };
-
-        const highlightActive = () => {
-            const items = dropdown.querySelectorAll('.student-option');
-            items.forEach((item, idx) => {
-                item.classList.toggle('active', idx === activeIndex);
-                if (idx === activeIndex) {
-                    item.scrollIntoView({ block: 'nearest' });
-                }
-            });
-        };
-
-        const oldStudent = students.find((s) => s.id === hiddenId.value);
-        if (oldStudent) {
-            search.value = oldStudent.label;
-        }
-        updateClearBtn();
-
-        search.addEventListener('focus', () => {
-            renderDropdown(hiddenId.value ? '' : search.value);
-        });
-
-        search.addEventListener('input', () => {
-            const exact = students.find((s) => s.label === search.value);
-            hiddenId.value = exact ? exact.id : '';
-            search.setCustomValidity('');
-            updateClearBtn();
-            renderDropdown(search.value);
-        });
-
-        search.addEventListener('keydown', (e) => {
-            if (!dropdown.classList.contains('show')) {
-                if (e.key === 'ArrowDown') {
-                    renderDropdown(search.value);
-                }
-                return;
-            }
-
-            if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                if (filtered.length > 0) {
-                    activeIndex = (activeIndex + 1) % filtered.length;
-                    highlightActive();
-                }
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                if (filtered.length > 0) {
-                    activeIndex = (activeIndex - 1 + filtered.length) % filtered.length;
-                    highlightActive();
-                }
-            } else if (e.key === 'Enter') {
-                if (activeIndex >= 0 && filtered[activeIndex]) {
-                    e.preventDefault();
-                    selectStudent(filtered[activeIndex]);
-                }
-            } else if (e.key === 'Escape') {
-                closeDropdown();
-            }
-        });
-
-        clearBtn.addEventListener('click', () => {
-            search.value = '';
-            hiddenId.value = '';
-            search.setCustomValidity('');
-            updateClearBtn();
-            search.focus();
-            renderDropdown('');
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!wrap.contains(e.target)) {
-                closeDropdown();
-            }
-        });
+        const namaInput = document.getElementById('namaPengunjung');
 
         if (customSelect.value === 'Lainnya') checkCustomKeperluan(customSelect);
 
         form.addEventListener('submit', (event) => {
-            if (!hiddenId.value) {
-                const exact = students.find((s) => s.label === search.value);
-                if (exact) {
-                    hiddenId.value = exact.id;
-                } else {
-                    event.preventDefault();
-                    search.setCustomValidity('Pilih siswa dari daftar yang tersedia.');
-                    search.reportValidity();
-                    search.focus();
-                    renderDropdown(search.value);
-                    return;
-                }
-            }
             if (form.dataset.submitting === 'true') {
                 event.preventDefault();
                 return;
@@ -435,7 +236,9 @@
             submit.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Menyimpan…';
         });
 
-        if (window.matchMedia('(min-width: 992px)').matches && !search.value) search.focus({ preventScroll: true });
+        if (window.matchMedia('(min-width: 992px)').matches && namaInput && !namaInput.value) {
+            namaInput.focus({ preventScroll: true });
+        }
     });
 </script>
 @endpush

@@ -78,6 +78,52 @@
         overflow: hidden;
         min-height: 2.7em;
         font-size: 0.94rem;
+    }
+
+    .floating-request-btn {
+        position: fixed;
+        bottom: 24px;
+        left: 24px;
+        z-index: 1040;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--forest);
+        color: #FFFFFF;
+        border: none;
+        box-shadow: 0 10px 25px rgba(29, 78, 216, 0.35);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        cursor: pointer;
+        transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .floating-request-btn:hover {
+        background: var(--forest-hover);
+        color: #FFFFFF;
+        transform: translateY(-3px) scale(1.04);
+        box-shadow: 0 14px 30px rgba(29, 78, 216, 0.42);
+    }
+
+    .floating-request-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #EF4444;
+        color: #FFFFFF;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #FFFFFF;
+    }
         line-height: 1.35;
     }
 
@@ -295,16 +341,59 @@
         </section>
 
         <aside class="col-lg-4 col-xl-3" aria-label="Ringkasan akun dan peminjaman">
-            @if($dendaBelumLunas->isNotEmpty())
-                <section class="card-custom p-3 mb-3 border border-danger border-2" style="background: linear-gradient(145deg, #fff1f0 0%, #fffaf5 100%); box-shadow: 0 8px 24px rgba(180, 35, 24, 0.14);" aria-labelledby="unpaid-fines-heading" role="alert">
+            {{-- Denda pinjaman aktif masih berupa estimasi; perhitungan berhenti setelah buku dikembalikan. --}}
+            @php
+                $peminjamanTerlambat = $peminjamanAktif->filter(function ($p) {
+                    return \Carbon\Carbon::parse($p->tgl_jatuh_tempo)->lt(\Carbon\Carbon::today());
+                });
+            @endphp
+
+            @if($peminjamanTerlambat->isNotEmpty())
+                <section class="card-custom p-3 mb-3 border border-danger border-2" style="background: linear-gradient(145deg, #fff1f0 0%, #fffaf5 100%); box-shadow: 0 8px 24px rgba(180, 35, 24, 0.14);" role="alert" aria-labelledby="overdue-heading">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2 id="unpaid-fines-heading" class="h6 fw-bold text-danger mb-0">
-                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Denda Belum Lunas
+                        <h2 id="overdue-heading" class="h6 fw-bold text-danger mb-0">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Terlambat Mengembalikan
                         </h2>
-                        <span class="badge rounded-pill text-bg-danger">Perlu ditindaklanjuti</span>
+                        <span class="badge rounded-pill text-bg-danger">{{ $peminjamanTerlambat->count() }} Buku</span>
                     </div>
-                    <p class="small fw-medium mb-3" style="color: #842029;">Silakan hubungi pustakawan untuk menyelesaikan pembayaran denda.</p>
-                    @foreach($dendaBelumLunas as $denda)
+                    <p class="small fw-medium mb-3" style="color: #842029;">
+                        Segera kembalikan buku ke petugas perpustakaan agar denda tidak terus bertambah (Rp 1.000/hari).
+                    </p>
+                    @foreach($peminjamanTerlambat as $telat)
+                        @php
+                            $hariTelat = (int) \Carbon\Carbon::parse($telat->tgl_jatuh_tempo)->diffInDays(\Carbon\Carbon::today());
+                            $estimasiDenda = $hariTelat * 1000;
+                        @endphp
+                        <div class="small {{ !$loop->first ? 'pt-2 mt-2 border-top border-danger-subtle' : '' }}">
+                            <div class="fw-semibold mb-1 text-dark">
+                                @forelse($telat->detail as $item)
+                                    {{ $item->buku->judul_buku ?? 'Buku tidak tersedia' }}@if(!$loop->last), @endif
+                                @empty
+                                    Detail buku tidak tersedia
+                                @endforelse
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <span style="color: var(--ink-muted);">Telat {{ $hariTelat }} hari</span>
+                                <strong class="text-danger fs-6">Rp {{ number_format($estimasiDenda, 0, ',', '.') }}</strong>
+                            </div>
+                        </div>
+                    @endforeach
+                </section>
+            @endif
+
+            @if($daftarDenda->isNotEmpty())
+                @php
+                    $adaDendaBelumLunas = $daftarDenda->contains('status_denda', 'Belum Lunas');
+                @endphp
+                <section class="card-custom p-3 mb-3 border {{ $adaDendaBelumLunas ? 'border-danger border-2' : 'border-success' }}" style="{{ $adaDendaBelumLunas ? 'background: linear-gradient(145deg, #fff1f0 0%, #fffaf5 100%); box-shadow: 0 8px 24px rgba(180, 35, 24, 0.14);' : 'background: linear-gradient(145deg, #effcf3 0%, #ffffff 100%);' }}" aria-labelledby="fines-heading" {{ $adaDendaBelumLunas ? 'role=alert' : '' }}>
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <h2 id="fines-heading" class="h6 fw-bold {{ $adaDendaBelumLunas ? 'text-danger' : 'text-success' }} mb-0">
+                            <i class="bi {{ $adaDendaBelumLunas ? 'bi-exclamation-triangle-fill' : 'bi-receipt' }} me-1"></i>Informasi Denda
+                        </h2>
+                        <span class="badge rounded-pill {{ $adaDendaBelumLunas ? 'text-bg-danger' : 'text-bg-success' }}">{{ $adaDendaBelumLunas ? 'Ada yang belum lunas' : 'Semua sudah lunas' }}</span>
+                    </div>
+                    <p class="small fw-medium mb-3" style="{{ $adaDendaBelumLunas ? 'color: #842029;' : 'color: #166534;' }}">{{ $adaDendaBelumLunas ? 'Silakan hubungi pustakawan untuk menyelesaikan pembayaran denda.' : 'Berikut riwayat denda keterlambatan buku kamu.' }}</p>
+                    @foreach($daftarDenda as $denda)
                         <div class="small {{ !$loop->first ? 'pt-2 mt-2 border-top border-danger-subtle' : '' }}">
                             <div class="fw-semibold mb-1">
                                 @forelse($denda->peminjaman->detail as $item)
@@ -315,7 +404,8 @@
                             </div>
                             <div class="d-flex justify-content-between gap-2">
                                 <span style="color: var(--ink-muted);">Denda</span>
-                                <strong class="badge rounded-pill text-bg-danger fs-6">Rp {{ number_format($denda->denda_terutang, 0, ',', '.') }}</strong>
+                                <strong class="badge rounded-pill {{ $denda->status_denda === 'Belum Lunas' ? 'text-bg-danger' : 'text-bg-success' }}">{{ $denda->status_denda }}</strong>
+                                <strong class="fs-6">Rp {{ number_format($denda->denda_terutang, 0, ',', '.') }}</strong>
                             </div>
                         </div>
                     @endforeach
@@ -354,7 +444,9 @@
                                 <div class="small fw-semibold">{{ $item->buku->judul_buku ?? 'Buku tidak tersedia' }}</div>
                             </div>
                         @endforeach
-                        @php($terlambat = \Carbon\Carbon::parse($p->tgl_jatuh_tempo)->isPast())
+                        @php
+                            $terlambat = \Carbon\Carbon::parse($p->tgl_jatuh_tempo)->isPast();
+                        @endphp
                         <div class="small {{ $terlambat ? 'text-danger fw-semibold' : '' }} tabular-nums" style="{{ !$terlambat ? 'color: var(--ink-muted);' : '' }}">
                             <i class="bi bi-calendar2-week me-1"></i>Jatuh tempo {{ \Carbon\Carbon::parse($p->tgl_jatuh_tempo)->format('d/m/Y') }}
                             @if($terlambat) • Terlambat @endif
@@ -370,6 +462,78 @@
         </aside>
     </div>
 </main>
+
+<!-- Tombol Bulat Melayang Kiri Bawah: Request Buku Baru -->
+<button type="button"
+        id="btnFloatingRequestBuku"
+        class="floating-request-btn"
+        data-bs-toggle="modal"
+        data-bs-target="#requestBukuModal"
+        title="Request Pengadaan Buku Baru"
+        aria-label="Request Pengadaan Buku Baru">
+    <i class="bi bi-bookmark-plus-fill"></i>
+    @if($riwayatRequest->count() > 0)
+        <span class="floating-request-badge">{{ $riwayatRequest->count() }}</span>
+    @endif
+</button>
+
+<!-- Modal Request Pengadaan Buku Baru -->
+<div class="modal fade" id="requestBukuModal" tabindex="-1" aria-labelledby="requestBukuModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px; overflow: hidden;">
+            <div class="modal-header border-bottom px-4 py-3" style="background: #F8FAFC; border-color: var(--line) !important;">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-bookmark-plus-fill fs-5" style="color: var(--forest);"></i>
+                    <h2 id="requestBukuModalLabel" class="h6 fw-bold mb-0">Request Buku Baru</h2>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="small mb-3" style="color: var(--ink-muted);">
+                    Buku yang kamu cari belum tersedia? Usulkan pengadaan buku baru ke petugas perpustakaan.
+                </p>
+
+                <form id="formRequestBuku" action="{{ route('siswa.request-buku.store') }}" method="POST" class="mb-3" onsubmit="const btn = this.querySelector('button[type=submit]'); if (this.dataset.submitted) { return false; } this.dataset.submitted = '1'; btn.disabled = true; btn.innerHTML = '<span class=\'spinner-border spinner-border-sm me-1\'></span>Mengirim...';">
+                    @csrf
+                    <div class="mb-2">
+                        <label for="reqJudulBuku" class="form-label small fw-semibold mb-1">Judul Buku <span class="text-danger">*</span></label>
+                        <input type="text" id="reqJudulBuku" name="judul_buku" class="form-control" placeholder="Judul buku yang diusulkan" value="{{ old('judul_buku') }}" required>
+                    </div>
+                    <div class="mb-2">
+                        <label for="reqPengarang" class="form-label small fw-semibold mb-1">Pengarang / Penerbit</label>
+                        <input type="text" id="reqPengarang" name="pengarang" class="form-control" placeholder="Opsional" value="{{ old('pengarang') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="reqAlasan" class="form-label small fw-semibold mb-1">Alasan / Catatan</label>
+                        <textarea id="reqAlasan" name="alasan" rows="2" class="form-control" placeholder="Opsional">{{ old('alasan') }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-send me-1"></i>Kirim Request Buku
+                    </button>
+                </form>
+
+                @if($riwayatRequest->count())
+                    <div class="pt-3 border-top">
+                        <div class="small fw-semibold mb-2">Riwayat Request Kamu</div>
+                        <div class="d-flex flex-column gap-2" style="max-height: 210px; overflow-y: auto;">
+                            @foreach($riwayatRequest as $req)
+                                <div class="p-2 rounded-3 bg-light border" style="font-size: 0.8rem;">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <span class="fw-semibold">{{ $req->judul_buku }}</span>
+                                        <span class="badge {{ match($req->status) { 'Disetujui' => 'bg-info bg-opacity-10 text-info', 'Sudah Tersedia' => 'bg-success bg-opacity-10 text-success', 'Ditolak' => 'bg-danger bg-opacity-10 text-danger', default => 'bg-warning bg-opacity-10 text-warning' } }}">{{ $req->status }}</span>
+                                    </div>
+                                    @if($req->catatan_petugas)
+                                        <div class="text-muted mt-1">Catatan: {{ $req->catatan_petugas }}</div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Modal Detail Buku -->
 <div class="modal fade" id="bookDetailModal" tabindex="-1" aria-labelledby="bookDetailModalTitle" aria-hidden="true">

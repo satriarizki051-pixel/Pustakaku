@@ -50,7 +50,7 @@
                     @csrf
                     <div class="mb-3">
                         <label for="borrower" class="form-label loan-form-label">Siswa peminjam <span class="text-danger">*</span></label>
-                        <select id="borrower" name="id_siswa" class="form-select loan-form-control" required>
+                        <select id="borrower" name="id_siswa" class="form-select loan-form-control searchable-select" data-placeholder="Cari nama atau NIS siswa..." required>
                             <option value="" disabled {{ old('id_siswa') ? '' : 'selected' }}>Pilih siswa aktif</option>
                             @foreach($siswaList as $s)
                                 <option value="{{ $s->id }}" {{ old('id_siswa') == $s->id ? 'selected' : '' }}>{{ $s->nis }} · {{ $s->nama_siswa }} ({{ $s->kelas->nama_kelas ?? '-' }})</option>
@@ -60,7 +60,7 @@
 
                     <div class="mb-3">
                         <label for="book" class="form-label loan-form-label">Buku yang dipinjam <span class="text-danger">*</span></label>
-                        <select id="book" name="id_buku[]" class="form-select loan-form-control" required>
+                        <select id="book" name="id_buku[]" class="form-select loan-form-control searchable-select" data-placeholder="Cari judul, pengarang, atau rak buku..." required>
                             <option value="" disabled {{ old('id_buku.0') ? '' : 'selected' }}>Pilih buku yang stoknya tersedia</option>
                             @foreach($bukuList as $b)
                                 <option value="{{ $b->id }}" {{ old('id_buku.0') == $b->id ? 'selected' : '' }}>{{ $b->judul_buku }} · {{ $b->pengarang ?? 'Penulis tidak dicatat' }} · Rak {{ $b->rak->kode_rak ?? '-' }} · Stok {{ $b->stok_tersedia }}</option>

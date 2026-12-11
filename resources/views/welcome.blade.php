@@ -523,6 +523,147 @@
             font-size: 0.82rem;
         }
 
+        /* Leaderboard Blended (Ref 1 Modern Blue + Ref 2 Gold/Medal Accents) */
+        .lb-section {
+            padding: 3.5rem 0;
+            background: var(--paper);
+        }
+        .lb-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+        }
+        .lb-header {
+            background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 60%, #1E40AF 100%);
+            color: #FFFFFF;
+            padding: 1.35rem 1.5rem;
+        }
+        .lb-header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #FEF08A;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+        }
+        .lb-champion-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FDE047, #F59E0B);
+            color: #78350F;
+            font-weight: 800;
+            font-size: 1.15rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+            flex-shrink: 0;
+        }
+        .lb-body {
+            padding: 0.75rem 1rem 1rem;
+        }
+        .lb-row-btn {
+            width: 100%;
+            background: #F8FAFC;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 0.65rem 1rem 0.65rem 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            text-align: left;
+            transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+            cursor: pointer;
+        }
+        .lb-row-btn:hover {
+            background: #EFF6FF;
+            border-color: #93C5FD;
+            transform: translateX(3px);
+        }
+        .lb-row-btn.is-top-1 {
+            background: linear-gradient(90deg, #FEF9C3 0%, #FFFBEB 100%);
+            border-color: #FCD34D;
+        }
+        .lb-row-btn.is-top-2 {
+            background: linear-gradient(90deg, #F1F5F9 0%, #F8FAFC 100%);
+            border-color: #CBD5E1;
+        }
+        .lb-row-btn.is-top-3 {
+            background: linear-gradient(90deg, #FFEDD5 0%, #FFF7ED 100%);
+            border-color: #FDBA74;
+        }
+        .lb-rank-pill {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .lb-rank-1 { background: linear-gradient(135deg, #FACC15, #D97706); color: #FFFFFF; box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35); }
+        .lb-rank-2 { background: linear-gradient(135deg, #CBD5E1, #64748B); color: #FFFFFF; }
+        .lb-rank-3 { background: linear-gradient(135deg, #FB923C, #C2410C); color: #FFFFFF; }
+        .lb-rank-default { background: #DBEAFE; color: #1D4ED8; }
+        .lb-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--forest-soft);
+            color: var(--forest);
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .lb-chevron {
+            color: var(--ink-muted);
+            transition: transform 0.2s ease;
+        }
+        .lb-row-btn[aria-expanded="true"] .lb-chevron {
+            transform: rotate(90deg);
+            color: var(--forest);
+        }
+        .lb-detail-box {
+            margin: 0.45rem 0.75rem 0.25rem;
+            padding: 0.75rem 1rem;
+            background: #F8FAFC;
+            border: 1px dashed #CBD5E1;
+            border-radius: 12px;
+            font-size: 0.82rem;
+        }
+        .feed-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 1.4rem 1.5rem;
+            height: 100%;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+        }
+        .feed-item {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .feed-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
         @media (max-width: 767.98px) {
             .desk-footer { grid-template-columns: 1fr; }
         }
@@ -548,6 +689,8 @@
             </a>
             <div class="d-flex align-items-center gap-4">
                 <a href="#layanan" class="nav-link-muted d-none d-sm-inline">Layanan</a>
+                <a href="#penyumbang" class="nav-link-muted d-none d-md-inline">Penyumbang Buku</a>
+                <a href="{{ route('kunjungan.guest') }}" class="nav-link-muted d-none d-sm-inline">Buku Tamu</a>
                 <a href="{{ route('login') }}" class="btn btn-forest btn-sm px-3 py-2">
                     Masuk Portal <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                 </a>
@@ -571,11 +714,11 @@
                             Portal resmi perpustakaan SMP untuk mengecek ketersediaan stok buku, melihat lokasi rak, dan memantau batas waktu pengembalian dari satu tempat.
                         </p>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ route('login', ['role' => 'siswa']) }}" class="btn btn-forest">
-                                <i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Masuk sebagai Siswa
+                            <a href="{{ route('login') }}" class="btn btn-forest">
+                                <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Masuk Portal
                             </a>
-                            <a href="{{ route('login', ['role' => 'petugas']) }}" class="btn btn-paper-outline">
-                                <i class="bi bi-person-badge me-2" aria-hidden="true"></i>Portal Petugas
+                            <a href="{{ route('kunjungan.guest') }}" class="btn btn-paper-outline">
+                                <i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>Isi Buku Tamu
                             </a>
                         </div>
                         <p class="small mt-3 mb-0" style="color: var(--ink-muted);">
@@ -619,6 +762,170 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <section class="lb-section" id="penyumbang">
+            <div class="container">
+                <div class="row mb-4 align-items-end">
+                    <div class="col-lg-7">
+                        <span class="eyebrow"><i class="bi bi-trophy-fill text-warning" aria-hidden="true"></i> Apresiasi Literasi</span>
+                        <h2 class="font-display mt-2 mb-0" style="font-size: clamp(1.6rem, 3vw, 2.15rem); font-weight: 600;">
+                            Leaderboard Penyumbang Buku
+                        </h2>
+                    </div>
+                    <div class="col-lg-5">
+                        <p class="mb-0 mt-2 mt-lg-0" style="color: var(--ink-muted); font-size: 0.92rem;">
+                            Klik nama siswa di papan peringkat untuk melihat daftar buku yang telah disumbangkan ke perpustakaan.
+                        </p>
+                    </div>
+                </div>
+
+                @if(isset($topPenyumbang) && $topPenyumbang->count() > 0)
+                    @php
+                        $juara1 = $topPenyumbang->first();
+                    @endphp
+                    <div class="row g-4 align-items-stretch">
+                        <!-- Kolom Kiri: Kartu Leaderboard Top 5 -->
+                        <div class="col-lg-6">
+                            <div class="lb-card h-100">
+                                <div class="lb-header">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="lb-header-badge">
+                                            <i class="bi bi-award-fill"></i> Top {{ $topPenyumbang->count() }} Penyumbang
+                                        </span>
+                                        <span class="small opacity-75">Total Buku</span>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between gap-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="lb-champion-avatar">
+                                                {{ strtoupper(substr($juara1->siswa->nama_siswa ?? 'S', 0, 1)) }}
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold fs-5 lh-sm">{{ $juara1->siswa->nama_siswa ?? '-' }}</div>
+                                                <div class="small opacity-75">
+                                                    Kelas {{ $juara1->siswa->kelas->nama_kelas ?? '-' }} · Peringkat #1
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="fs-3 fw-bold lh-1 tabular-nums">{{ $juara1->total_buku }}</div>
+                                            <div class="small opacity-75">Buku</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="lb-body d-flex flex-column gap-2">
+                                    @foreach($topPenyumbang as $idx => $entry)
+                                        @php
+                                            $rank = $idx + 1;
+                                            $rowClass = match($rank) {
+                                                1 => 'is-top-1',
+                                                2 => 'is-top-2',
+                                                3 => 'is-top-3',
+                                                default => '',
+                                            };
+                                            $pillClass = match($rank) {
+                                                1 => 'lb-rank-1',
+                                                2 => 'lb-rank-2',
+                                                3 => 'lb-rank-3',
+                                                default => 'lb-rank-default',
+                                            };
+                                            $collapseId = 'donorDetail' . $rank;
+                                        @endphp
+                                        <div>
+                                            <button type="button"
+                                                    class="lb-row-btn {{ $rowClass }}"
+                                                    data-bs-toggle="collapse"
+                                                    data-bs-target="#{{ $collapseId }}"
+                                                    aria-expanded="false"
+                                                    aria-controls="{{ $collapseId }}">
+                                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                                    <span class="lb-rank-pill {{ $pillClass }}">{{ $rank }}</span>
+                                                    <span class="lb-avatar">{{ strtoupper(substr($entry->siswa->nama_siswa ?? 'S', 0, 1)) }}</span>
+                                                    <div class="min-w-0">
+                                                        <div class="fw-semibold text-dark text-truncate" style="font-size: 0.92rem;">
+                                                            {{ $entry->siswa->nama_siswa ?? '-' }}
+                                                        </div>
+                                                        <div class="text-muted" style="font-size: 0.75rem;">
+                                                            Kelas {{ $entry->siswa->kelas->nama_kelas ?? '-' }} · {{ $entry->total_aksi }}x sumbang
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                                    <span class="badge rounded-pill px-2 py-1" style="background: rgba(29, 78, 216, 0.1); color: var(--forest); font-size: 0.78rem;">
+                                                        {{ $entry->total_buku }} Buku
+                                                    </span>
+                                                    <i class="bi bi-chevron-right lb-chevron"></i>
+                                                </div>
+                                            </button>
+
+                                            <div class="collapse" id="{{ $collapseId }}">
+                                                <div class="lb-detail-box">
+                                                    <div class="fw-semibold text-dark mb-1">Buku yang disumbangkan:</div>
+                                                    <ul class="mb-0 ps-3 text-muted">
+                                                        @foreach($entry->donasi_list as $d)
+                                                            <li>
+                                                                <strong class="text-dark">{{ $d->judul_buku }}</strong>
+                                                                ({{ $d->jumlah }} eks) — {{ \Carbon\Carbon::parse($d->tanggal_sumbang)->format('d/m/Y') }}
+                                                            </li>
+                                                        @endforeach
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Kanan: Daftar Sumbangan Terbaru -->
+                        <div class="col-lg-6">
+                            <div class="feed-card d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: var(--line) !important;">
+                                        <div>
+                                            <h3 class="h6 fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Sumbangan Terbaru</h3>
+                                            <div class="text-muted" style="font-size: 0.78rem;">Kontribusi buku yang baru saja dicatat pustakawan</div>
+                                        </div>
+                                        <span class="badge bg-light text-dark border">{{ $penyumbangBuku->count() }} Terbaru</span>
+                                    </div>
+
+                                    @foreach($penyumbangBuku as $donasi)
+                                        <div class="feed-item d-flex justify-content-between align-items-start gap-3">
+                                            <div class="d-flex align-items-start gap-2 min-w-0">
+                                                <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-2 flex-shrink-0">
+                                                    <i class="bi bi-book-half"></i>
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <div class="fw-semibold text-dark text-truncate" style="font-size: 0.92rem;">{{ $donasi->judul_buku }}</div>
+                                                    <div style="font-size: 0.78rem; color: var(--ink-muted);">
+                                                        Oleh <strong>{{ $donasi->siswa->nama_siswa ?? '-' }}</strong> ({{ $donasi->siswa->kelas->nama_kelas ?? '-' }})
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="text-end flex-shrink-0">
+                                                <span class="badge rounded-pill" style="background: var(--forest-soft); color: var(--forest);">{{ $donasi->jumlah }} eks</span>
+                                                <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                                    {{ \Carbon\Carbon::parse($donasi->tanggal_sumbang)->format('d/m/Y') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center gap-2 small" style="border-color: var(--line) !important; color: var(--ink-muted);">
+                                    <span>Ingin menyumbang buku? Serahkan buku ke meja pustakawan untuk dicatat.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <div class="p-4 bg-white border rounded-4 text-center" style="border-color: var(--line) !important; color: var(--ink-muted);">
+                        <i class="bi bi-trophy fs-2 d-block mb-2 text-warning"></i>
+                        <p class="mb-0 small">Belum ada catatan penyumbang buku saat ini. Jadilah murid pertama yang menempati Peringkat #1 di Leaderboard!</p>
+                    </div>
+                @endif
             </div>
         </section>
 
@@ -698,6 +1005,7 @@
             ];
     @endphp
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         (function () {
             const BOOKS = @json($bookshelfData);
